@@ -1,0 +1,13 @@
+project_id = "callet"
+
+# The voice agent and dashboard call these without a Supabase JWT.
+# call-init and tools check CALLET_TOOL_SECRET instead; dashboard is read-only and masked.
+
+[functions.call-init]
+verify_jwt = false
+
+[functions.tools]
+verify_jwt = false
+
+[functions.dashboard]
+verify_jwt = false

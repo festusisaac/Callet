@@ -1,0 +1,21 @@
+[toolchain]
+package_manager = "npm"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+callet = "6saXqDYjrnuYtBajr7b2P7vQjmkkAKfAPn3xg2ss7v3b"
+
+[programs.localnet]
+callet = "6saXqDYjrnuYtBajr7b2P7vQjmkkAKfAPn3xg2ss7v3b"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "npx ts-mocha -p ./tsconfig.json -t 1000000 \"tests/**/*.ts\""
+
+[hooks]

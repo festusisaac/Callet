@@ -1,0 +1,29 @@
+{
+  "name": "callet",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Solana for every phone. Just call.",
+  "license": "MIT",
+  "scripts": {
+    "test": "bash scripts/test-local.sh",
+    "init:devnet": "tsx scripts/init.ts",
+    "fund": "tsx scripts/fund.ts",
+    "dashboard": "npx --yes serve dashboard"
+  },
+  "dependencies": {
+    "@solana/spl-token": "0.4.9",
+    "@solana/web3.js": "1.98.0",
+    "@anchor-lang/core": "1.2.2"
+  },
+  "devDependencies": {
+    "@types/chai": "4.3.20",
+    "@types/mocha": "10.0.10",
+    "@types/node": "22.10.2",
+    "chai": "4.5.0",
+    "mocha": "10.8.2",
+    "ts-mocha": "10.0.0",
+    "tsx": "4.19.2",
+    "typescript": "5.7.2",
+    "@types/bn.js": "5.1.6"
+  }
+}

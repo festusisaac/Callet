@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Callet Live</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1b1d1f; --muted: #6b6f73; --line: #e4e2dc;
+    --accent: #0f8a5f; --accent-soft: #e2f3ec; --bad: #b42318; --bad-soft: #fdecea; --warn: #9a6700;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111315; --card: #1a1d20; --ink: #eceeef; --muted: #9aa0a6; --line: #2a2e33;
+      --accent: #3ccf91; --accent-soft: #15322a; --bad: #ff8a80; --bad-soft: #3a1d1b; --warn: #e3b341;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 20px; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  .tag { color: var(--muted); }
+  .live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+  .dot.off { background: var(--bad); animation: none; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .stat b { display: block; font-size: 28px; font-variant-numeric: tabular-nums; }
+  .stat small { color: var(--muted); }
+  .grid { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  section h2 { margin: 0; padding: 12px 16px; font-size: 15px; border-bottom: 1px solid var(--line); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+  li:last-child { border-bottom: 0; }
+  li.fresh { animation: flash 2.5s ease-out; }
+  @keyframes flash { from { background: var(--accent-soft); } }
+  .who { min-width: 0; }
+  .who div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .amt { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+  .pill { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+  .pill.rejected, .pill.failed { background: var(--bad-soft); color: var(--bad); }
+  .pill.pending, .pill.unclaimed { color: var(--warn); background: transparent; border: 1px solid currentColor; }
+  a { color: var(--accent); }
+  .empty { padding: 24px 16px; color: var(--muted); }
+  form { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  input { flex: 1 1 280px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; }
+  button { padding: 9px 14px; border-radius: 8px; border: 0; background: var(--accent); color: #fff; font: inherit; cursor: pointer; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr 1fr 1fr; } .stat b { font-size: 22px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Callet <span>live</span></h1>
+      <div class="tag">Solana for every phone. Just call.</div>
+    </div>
+    <div class="live"><span class="dot off" id="dot"></span><span id="status">not connected</span></div>
+  </header>
+
+  <form id="cfg" hidden>
+    <input id="api" placeholder="https://<ref>.supabase.co/functions/v1/dashboard" required>
+    <button>Connect</button>
+  </form>
+
+  <div class="stats">
+    <div class="stat"><b id="s-wallets">–</b><small>wallets</small></div>
+    <div class="stat"><b id="s-payments">–</b><small>payments</small></div>
+    <div class="stat"><b id="s-volume">–</b><small>moved</small></div>
+  </div>
+
+  <div class="grid">
+    <section>
+      <h2>Payments</h2>
+      <ul id="payments"><li class="empty">Waiting for the first call…</li></ul>
+    </section>
+    <section>
+      <h2>Wallets</h2>
+      <ul id="wallets"><li class="empty">No wallets yet.</li></ul>
+    </section>
+  </div>
+</main>
+
+<script>
+  const KEY = "callet.api";
+  const params = new URLSearchParams(location.search);
+  let api = params.get("api");
+  try { api ||= localStorage.getItem(KEY); if (api) localStorage.setItem(KEY, api); } catch {}
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const usd = (n) => "$" + Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const ago = (t) => { const s = Math.round((Date.now() - new Date(t)) / 1000); return s < 60 ? `${s}s ago` : s < 3600 ? `${Math.round(s / 60)}m ago` : new Date(t).toLocaleString(); };
+  const seen = new Set();
+  let first = true;
+
+  if (!api) {
+    $("cfg").hidden = false;
+    $("cfg").onsubmit = (e) => { e.preventDefault(); location.search = "?api=" + encodeURIComponent($("api").value.trim()); };
+  }
+
+  function render(d) {
+    const explorer = (kind, id) => `https://explorer.solana.com/${kind}/${id}?cluster=${d.cluster}`;
+    $("s-wallets").textContent = d.stats.wallets;
+    $("s-payments").textContent = d.stats.payments;
+    $("s-volume").textContent = usd(d.stats.volume_usd);
+
+    $("payments").innerHTML = d.payments.length ? d.payments.map((p) => {
+      const fresh = !first && !seen.has(p.id + p.status);
+      seen.add(p.id + p.status);
+      const note = p.status === "rejected" ? `Rejected by program: ${esc(p.error)}` : ago(p.created_at);
+      const link = p.signature ? ` · <a href="${explorer("tx", p.signature)}" target="_blank" rel="noopener">Explorer</a>` : "";
+      return `<li class="${fresh ? "fresh" : ""}">
+        <div class="who"><div>${esc(p.from)} → ${esc(p.to)}</div><div class="meta">${note}${link}</div></div>
+        <div class="amt">${usd(p.amount_usd)}<br><span class="pill ${esc(p.status)}">${esc(p.status)}</span></div>
+      </li>`;
+    }).join("") : `<li class="empty">Waiting for the first call…</li>`;
+
+    $("wallets").innerHTML = d.wallets.length ? d.wallets.map((w) => `<li>
+        <div class="who"><div>${esc(w.name || "Not registered yet")}</div>
+          <div class="meta">${esc(w.number)} · <a href="${explorer("address", w.wallet)}" target="_blank" rel="noopener">${esc(w.wallet.slice(0, 4))}…${esc(w.wallet.slice(-4))}</a></div></div>
+        ${w.status === "unclaimed" ? `<span class="pill unclaimed">unclaimed</span>` : ""}
+      </li>`).join("") : `<li class="empty">No wallets yet.</li>`;
+    first = false;
+  }
+
+  async function tick() {
+    if (!api) return;
+    try {
+      const res = await fetch(api);
+      if (!res.ok) throw new Error(res.status);
+      const data = await res.json();
+      render(data);
+      $("dot").className = "dot"; $("status").textContent = `live on ${data.cluster}`;
+    } catch (e) {
+      $("dot").className = "dot off"; $("status").textContent = "connection lost, retrying";
+    }
+  }
+  tick();
+  setInterval(tick, 3000);
+</script>
+</body>
+</html>
