@@ -88,9 +88,11 @@
 
 <script>
   const KEY = "callet.api";
+  const DEFAULT_API = "https://unagmjwywwtpgalypvot.supabase.co/functions/v1/dashboard";
   const params = new URLSearchParams(location.search);
   let api = params.get("api");
   try { api ||= localStorage.getItem(KEY); if (api) localStorage.setItem(KEY, api); } catch {}
+  api ||= DEFAULT_API;
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
