@@ -8,6 +8,7 @@
     "test": "bash scripts/test-local.sh",
     "init:devnet": "tsx scripts/init.ts",
     "fund": "tsx scripts/fund.ts",
+    "register": "tsx scripts/register.ts",
     "dashboard": "npx --yes serve dashboard"
   },
   "dependencies": {

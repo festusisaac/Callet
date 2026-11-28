@@ -13,9 +13,10 @@ Supabase project ref and `<secret>` with `CALLET_TOOL_SECRET`.
 
 In the agent's **Security** settings, enable fetching conversation initiation data for inbound Twilio calls:
 
-- URL: `https://<ref>.supabase.co/functions/v1/call-init?key=<secret>`
+- URL: `https://<ref>.supabase.co/functions/v1/call-init`
+- Header: `x-callet-secret: <secret>`
 
-The `?key=` form is used because this webhook may not support custom headers. If yours does, send `x-callet-secret: <secret>` instead and drop the query string.
+Use the header, not `?key=<secret>`: ElevenLabs drops the query string when it calls this webhook, so the secret never arrives and every call fails with "Missing required dynamic variables".
 
 Also allow these dynamic variables to be overridden: `session_id`, `call_purpose`, `caller_status`, `display_name`, `balance`, `sender_name`, `amount`.
 

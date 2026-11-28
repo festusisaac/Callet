@@ -4,7 +4,7 @@
 
 Callet lets anyone send and receive USDC on Solana with a normal phone call: no smartphone, no app, no internet, no seed phrase. An ElevenLabs voice agent runs the conversation in English or Pidgin, a Supabase backend holds the tools, and a Solana program holds each caller's wallet and enforces spending limits on-chain.
 
-> **Program ID (devnet):** `TODO: paste after anchor deploy`
+> **Program ID (devnet):** `6saXqDYjrnuYtBajr7b2P7vQjmkkAKfAPn3xg2ss7v3b`
 
 ## How it works
 
@@ -59,6 +59,8 @@ RELAYER_PUBKEY=$(solana-keygen pubkey relayer.json) npx tsx scripts/init.ts
 ```
 
 This prints `CALLET_PROGRAM_ID` and `USDC_MINT`. Without `USDC_MINT` set, it creates a test mint you can top up freely: `USDC_MINT=<mint> npx tsx scripts/fund.ts <wallet-address> 25`. To use Circle's devnet USDC instead, pass `USDC_MINT=4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU` and fund from faucet.circle.com.
+
+To register someone without the callback (for example, a Twilio trial account cannot call unverified numbers), an operator can create an active wallet directly after checking who they are: `SUPABASE_SERVICE_ROLE_KEY=<key> npm run register -- <phone> "<name>"`. It asks for their PIN on the terminal.
 
 ### 3. Supabase
 
