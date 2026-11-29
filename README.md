@@ -4,7 +4,9 @@
 
 Callet lets anyone send and receive USDC on Solana with a normal phone call: no smartphone, no app, no internet, no seed phrase. An ElevenLabs voice agent runs the conversation in English or Pidgin, a Supabase backend holds the tools, and a Solana program holds each caller's wallet and enforces spending limits on-chain.
 
-> **Program ID (devnet):** `6saXqDYjrnuYtBajr7b2P7vQjmkkAKfAPn3xg2ss7v3b`
+> **Program ID (devnet):** `6saXqDYjrnuYtBajr7b2P7vQjmkkAKfAPn3xg2ss7v3b`  
+> **Call it:** +1 227 246 1506  
+> **Pitch and demo video:** https://youtu.be/b4yjsiBVP40
 
 ## How it works
 
@@ -106,11 +108,21 @@ Open `dashboard/index.html?api=https://<ref>.supabase.co/functions/v1/dashboard`
 4. Show the payment on the dashboard and on Solana Explorer.
 5. Try to send above the daily limit: the program rejects it. With `LAND_FAILED_TX=true` the rejected transaction is on Explorer too.
 
-## Status and open questions
+## Status
 
-- The program and functions are written but have not yet been compiled or run end to end. First step: `anchor build && anchor test`.
-- Confirm against current ElevenLabs docs: the initiation webhook payload (`caller_id`, `call_sid`) and whether it can send custom headers; the outbound call endpoint (`/v1/convai/twilio/outbound-call`) and its response fields; DTMF support on inbound calls.
+- Live on devnet and tested end to end by phone from Nigeria: [a $5 USDC payment made by voice](https://explorer.solana.com/tx/PLFVaHpHqS2JkH5XTFQWddrtbHNRuZCVRCnR1h5gfZazd2LwMcnpAwSiYbFdWsmNM1EKfnmH9Ta4y1H2yxr4puw?cluster=devnet). In the same call, a payment above the balance and a PIN change were refused.
 - Recovery is implemented on-chain and tested, but the voice flow for it (calling guardians to approve) is not built yet.
+- The PIN is spoken for now; keypad entry is on the roadmap.
+
+## Roadmap
+
+- Keypad (DTMF) PIN entry so nobody can overhear the PIN
+- Voice flow for wallet recovery (calling guardians to approve)
+- A local Nigerian number through a local carrier, so calls cost local rates
+- A portal for POS agents, where people pay in and take out cash
+- Higher limits after an ID check (NIN or BVN)
+- More languages: Hausa, Yoruba, Igbo
+- Moving to keys held by users instead of the backend
 
 ## License
 
